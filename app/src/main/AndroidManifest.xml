@@ -402,6 +402,11 @@
             android:exported="false"
             android:grantUriPermissions="true" />
 
+        <service
+            android:name="me.zhanghai.android.files.upstream.UpstreamUpdateChecker$CheckJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
         <provider
             android:name="com.google.firebase.provider.FirebaseInitProvider"
             android:authorities="${applicationId}.firebaseinitprovider"

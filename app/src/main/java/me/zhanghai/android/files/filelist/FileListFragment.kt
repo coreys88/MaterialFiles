@@ -441,6 +441,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         updateViewSortMenuItems()
         updateSelectAllMenuItem()
         updateShowHiddenFilesMenuItem()
+        updateHistoryMenuItems()
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
@@ -452,6 +453,14 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                         !Settings.FILE_LIST_PERSISTENT_DRAWER_OPEN.valueCompat
                     )
                 }
+                true
+            }
+            R.id.action_history_back -> {
+                goBackInHistory()
+                true
+            }
+            R.id.action_history_forward -> {
+                goForwardInHistory()
                 true
             }
             R.id.action_view_list -> {
@@ -580,6 +589,28 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     private fun onCurrentPathChanged(path: Path) {
         updateOverlayToolbar()
         updateBottomToolbar()
+        updateHistoryMenuItems()
+    }
+
+    // Files+: Back and Forward through the folders visited, like a web browser.
+    private fun updateHistoryMenuItems() {
+        if (!this::menuBinding.isInitialized) return
+        listOf(
+            menuBinding.menu.findItem(R.id.action_history_back) to viewModel.canGoBack,
+            menuBinding.menu.findItem(R.id.action_history_forward) to viewModel.canGoForward
+        ).forEach { (item, enabled) ->
+            item ?: return@forEach
+            item.isEnabled = enabled
+            item.icon?.mutate()?.alpha = if (enabled) 255 else 77
+        }
+    }
+
+    private fun goBackInHistory() {
+        viewModel.goBack()?.let { navigateTo(it) }
+    }
+
+    private fun goForwardInHistory() {
+        viewModel.goForward()?.let { navigateTo(it) }
     }
 
     private fun onSearchViewExpandedChanged(expanded: Boolean) {

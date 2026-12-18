@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Files+: the Graphite palette shared with Messages+ and Calc+. -->
+<resources>
+    <color name="graphite_background">#FF0E1014</color>
+    <color name="graphite_surface_lowest">#FF0B0D10</color>
+    <color name="graphite_surface_low">#FF14161A</color>
+    <color name="graphite_surface">#FF181A1E</color>         <!-- raised 4.5% -->
+    <color name="graphite_surface_high">#FF212326</color>    <!-- raised 8% -->
+    <color name="graphite_surface_highest">#FF2A2C30</color> <!-- raised 12% -->
+    <color name="graphite_outline">#FF4A4D52</color>
+    <color name="graphite_outline_variant">#FF2A2C30</color>
+    <color name="graphite_text">#FFECEEF2</color>
+    <color name="graphite_dim">#FF9AA0A6</color>
+    <color name="graphite_accent">#FFFFD60A</color>
+    <color name="graphite_accent_container">#FF3A3414</color>
+    <color name="graphite_draft">#FFFF9F7A</color>
+    <color name="graphite_error">#FFFF6B6B</color>
+</resources>

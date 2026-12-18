@@ -13,6 +13,7 @@ import me.zhanghai.android.files.theme.custom.ThemeColor
 import me.zhanghai.android.files.theme.night.NightMode
 import me.zhanghai.android.files.theme.night.NightModeHelper
 import me.zhanghai.android.files.ui.PreferenceFragmentCompat
+import me.zhanghai.android.files.upstream.UpstreamUpdateChecker
 
 class SettingsPreferenceFragment : PreferenceFragmentCompat() {
     private lateinit var localePreference: LocalePreference
@@ -26,6 +27,51 @@ class SettingsPreferenceFragment : PreferenceFragmentCompat() {
                 val activity = requireActivity() as SettingsActivity
                 activity.setApplicationLocalesPre33(locales)
             }
+        }
+        setUpUpstreamUpdatePreferences()
+    }
+
+    // Files+: notify about and check for updates of the original Material Files.
+    private fun setUpUpstreamUpdatePreferences() {
+        val context = requireContext().applicationContext
+        val notify = preferenceScreen.findPreference<androidx.preference.SwitchPreferenceCompat>(
+            "upstream_check_enabled"
+        )!!
+        notify.isChecked = UpstreamUpdateChecker.isEnabled(context)
+        notify.setOnPreferenceChangeListener { _, value ->
+            UpstreamUpdateChecker.setEnabled(context, value as Boolean)
+            true
+        }
+        val checkNow = preferenceScreen.findPreference<androidx.preference.Preference>(
+            "upstream_check_now"
+        )!!
+        val base = UpstreamUpdateChecker.baseVersion
+        fun summaryFor(latest: String?): String = when {
+            latest == null -> getString(R.string.upstream_settings_based_on, base)
+            UpstreamUpdateChecker.isNewer(latest, base) ->
+                getString(R.string.upstream_settings_newer, latest, base)
+            else -> getString(R.string.upstream_settings_up_to_date, latest)
+        }
+        checkNow.summary = summaryFor(UpstreamUpdateChecker.latestVersion(context))
+        checkNow.setOnPreferenceClickListener {
+            val known = UpstreamUpdateChecker.latestVersion(context)
+            if (known != null && UpstreamUpdateChecker.isNewer(known, base)) {
+                UpstreamUpdateChecker.openReleasePage(context)
+                return@setOnPreferenceClickListener true
+            }
+            checkNow.summary = getString(R.string.upstream_settings_checking)
+            Thread {
+                val release = UpstreamUpdateChecker.check(context, notify = false)
+                activity?.runOnUiThread {
+                    if (!isAdded) return@runOnUiThread
+                    checkNow.summary = if (release == null) {
+                        getString(R.string.upstream_settings_failed, base)
+                    } else {
+                        summaryFor(release.version)
+                    }
+                }
+            }.start()
+            true
         }
     }
 

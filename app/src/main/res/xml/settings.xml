@@ -108,4 +108,18 @@
             android:title="@string/settings_read_remote_files_for_thumbnail_title"
             android:defaultValue="@bool/pref_default_value_read_remote_files_for_thumbnail" />
     </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/upstream_settings_category">
+
+        <SwitchPreferenceCompat
+            android:key="upstream_check_enabled"
+            android:persistent="false"
+            android:title="@string/upstream_settings_notify_title"
+            android:summary="@string/upstream_settings_notify_summary" />
+
+        <Preference
+            android:key="upstream_check_now"
+            android:persistent="false"
+            android:title="@string/upstream_settings_check_now_title" />
+    </PreferenceCategory>
 </PreferenceScreen>

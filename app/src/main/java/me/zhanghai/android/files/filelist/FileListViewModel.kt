@@ -9,6 +9,7 @@ import android.os.Parcelable
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.map
 import java8.nio.file.Path
@@ -37,6 +38,49 @@ class FileListViewModel : ViewModel() {
     fun navigateUp(): Boolean = trailLiveData.navigateUp()
 
     val currentPathLiveData = trailLiveData.map { it.currentPath }
+
+    // Files+: browser-style history for the Back and Forward buttons. Every folder change is
+    // recorded, except the ones made by goBack()/goForward() themselves.
+    private val backStack = ArrayDeque<Path>()
+    private val forwardStack = ArrayDeque<Path>()
+    private var historyPath: Path? = null
+    private var isNavigatingHistory = false
+    private val historyObserver = Observer<Path> { path ->
+        val previous = historyPath
+        historyPath = path
+        if (isNavigatingHistory) {
+            isNavigatingHistory = false
+        } else if (previous != null && previous != path) {
+            backStack.addLast(previous)
+            if (backStack.size > 100) backStack.removeFirst()
+            forwardStack.clear()
+        }
+    }
+
+    init {
+        // Registered before any fragment observer, so the stacks are up to date when the
+        // fragment refreshes its buttons.
+        currentPathLiveData.observeForever(historyObserver)
+    }
+
+    val canGoBack: Boolean get() = backStack.isNotEmpty()
+    val canGoForward: Boolean get() = forwardStack.isNotEmpty()
+
+    /** The folder to show for Back, or null if there is none. The caller navigates to it. */
+    fun goBack(): Path? {
+        val target = backStack.removeLastOrNull() ?: return null
+        historyPath?.let { forwardStack.addLast(it) }
+        isNavigatingHistory = true
+        return target
+    }
+
+    /** The folder to show for Forward, or null if there is none. The caller navigates to it. */
+    fun goForward(): Path? {
+        val target = forwardStack.removeLastOrNull() ?: return null
+        historyPath?.let { backStack.addLast(it) }
+        isNavigatingHistory = true
+        return target
+    }
     val currentPath: Path
         get() = currentPathLiveData.valueCompat
 
@@ -234,6 +278,7 @@ class FileListViewModel : ViewModel() {
         }
 
     override fun onCleared() {
+        currentPathLiveData.removeObserver(historyObserver)
         _fileListLiveData.close()
     }
 

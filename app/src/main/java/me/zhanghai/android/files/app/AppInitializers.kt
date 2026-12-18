@@ -39,13 +39,15 @@ val appInitializers = listOf(
     ::initializeLiveDataObjects,
     ::initializeCustomTheme,
     ::initializeNightMode,
-    ::createNotificationChannels
+    ::createNotificationChannels,
+    ::scheduleUpstreamUpdateCheck
 )
 
+private fun scheduleUpstreamUpdateCheck() {
+    me.zhanghai.android.files.upstream.UpstreamUpdateChecker.schedule(application)
+}
+
 private fun initializeFirebase() {
-//#ifdef NONFREE
-    me.zhanghai.android.files.nonfree.FirebaseInitializer.initialize()
-//#endif
 }
 
 private fun disableHiddenApiChecks() {

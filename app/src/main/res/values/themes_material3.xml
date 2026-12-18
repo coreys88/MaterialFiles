@@ -7,12 +7,48 @@
 
 <resources>
 
-    <style name="Platform.V23.Theme.MaterialFiles.Material3" parent="Theme.Material3.DynamicColors.DayNight.NoActionBar">
+    <style name="Platform.V23.Theme.MaterialFiles.Material3" parent="Theme.Material3.Dark.NoActionBar">
+        <!-- Files+: Graphite colours, always dark (see colors_graphite.xml) -->
+        <item name="android:windowBackground">@color/graphite_background</item>
         <item name="colorPrimaryDark">@color/system_window_scrim_material3</item>
         <item name="android:windowLightStatusBar">?isLightTheme</item>
     </style>
     <style name="Platform.Theme.MaterialFiles.Material3" parent="Platform.V23.Theme.MaterialFiles.Material3" />
     <style name="Base.Theme.MaterialFiles.Material3" parent="Platform.Theme.MaterialFiles.Material3">
+
+        <!-- Graphite (Files+) -->
+        <item name="colorPrimary">@color/graphite_accent</item>
+        <item name="colorOnPrimary">@color/graphite_background</item>
+        <item name="colorPrimaryContainer">@color/graphite_accent_container</item>
+        <item name="colorOnPrimaryContainer">@color/graphite_accent</item>
+        <item name="colorPrimaryInverse">@color/graphite_accent</item>
+        <item name="colorSecondary">@color/graphite_accent</item>
+        <item name="colorOnSecondary">@color/graphite_background</item>
+        <item name="colorSecondaryContainer">@color/graphite_accent_container</item>
+        <item name="colorOnSecondaryContainer">@color/graphite_accent</item>
+        <item name="colorTertiary">@color/graphite_draft</item>
+        <item name="colorOnTertiary">@color/graphite_background</item>
+        <item name="colorTertiaryContainer">@color/graphite_surface_high</item>
+        <item name="colorOnTertiaryContainer">@color/graphite_draft</item>
+        <item name="colorSurface">@color/graphite_background</item>
+        <item name="colorOnSurface">@color/graphite_text</item>
+        <item name="colorSurfaceVariant">@color/graphite_surface_high</item>
+        <item name="colorOnSurfaceVariant">@color/graphite_dim</item>
+        <item name="colorSurfaceInverse">@color/graphite_text</item>
+        <item name="colorOnSurfaceInverse">@color/graphite_background</item>
+        <item name="colorSurfaceBright">@color/graphite_surface_highest</item>
+        <item name="colorSurfaceDim">@color/graphite_background</item>
+        <item name="colorSurfaceContainerLowest">@color/graphite_surface_lowest</item>
+        <item name="colorSurfaceContainerLow">@color/graphite_surface_low</item>
+        <item name="colorSurfaceContainer">@color/graphite_surface</item>
+        <item name="colorSurfaceContainerHigh">@color/graphite_surface_high</item>
+        <item name="colorSurfaceContainerHighest">@color/graphite_surface_highest</item>
+        <item name="colorOutline">@color/graphite_outline</item>
+        <item name="colorOutlineVariant">@color/graphite_outline_variant</item>
+        <item name="colorControlActivated">@color/graphite_accent</item>
+        <item name="colorError">@color/graphite_error</item>
+        <!-- Raise surfaces with grey like Messages+, not the yellow accent -->
+        <item name="elevationOverlayColor">@color/graphite_text</item>
 
         <item name="actionBarTheme">@style/ThemeOverlay.MaterialFiles.ActionBar</item>
         <item name="actionBarPopupTheme">@style/ThemeOverlay.MaterialFiles.ActionBarPopup</item>
@@ -60,13 +96,47 @@
     </style>
     <style name="Theme.MaterialFiles.Material3.Translucent" parent="Base.Theme.MaterialFiles.Material3.Translucent" />
 
-    <style name="Platform.V23.Theme.MaterialFiles.Material3.Immersive" parent="Theme.Material3.DynamicColors.Dark.NoActionBar">
+    <style name="Platform.V23.Theme.MaterialFiles.Material3.Immersive" parent="Theme.Material3.Dark.NoActionBar">
         <item name="android:navigationBarColor">?colorPrimaryDark</item>
 
         <item name="colorPrimaryDark">@color/dark_50_percent</item>
     </style>
     <style name="Platform.Theme.MaterialFiles.Material3.Immersive" parent="Platform.V23.Theme.MaterialFiles.Material3.Immersive" />
     <style name="Base.Theme.MaterialFiles.Material3.Immersive" parent="Platform.Theme.MaterialFiles.Material3.Immersive">
+
+        <!-- Graphite (Files+) -->
+        <item name="colorPrimary">@color/graphite_accent</item>
+        <item name="colorOnPrimary">@color/graphite_background</item>
+        <item name="colorPrimaryContainer">@color/graphite_accent_container</item>
+        <item name="colorOnPrimaryContainer">@color/graphite_accent</item>
+        <item name="colorPrimaryInverse">@color/graphite_accent</item>
+        <item name="colorSecondary">@color/graphite_accent</item>
+        <item name="colorOnSecondary">@color/graphite_background</item>
+        <item name="colorSecondaryContainer">@color/graphite_accent_container</item>
+        <item name="colorOnSecondaryContainer">@color/graphite_accent</item>
+        <item name="colorTertiary">@color/graphite_draft</item>
+        <item name="colorOnTertiary">@color/graphite_background</item>
+        <item name="colorTertiaryContainer">@color/graphite_surface_high</item>
+        <item name="colorOnTertiaryContainer">@color/graphite_draft</item>
+        <item name="colorSurface">@color/graphite_background</item>
+        <item name="colorOnSurface">@color/graphite_text</item>
+        <item name="colorSurfaceVariant">@color/graphite_surface_high</item>
+        <item name="colorOnSurfaceVariant">@color/graphite_dim</item>
+        <item name="colorSurfaceInverse">@color/graphite_text</item>
+        <item name="colorOnSurfaceInverse">@color/graphite_background</item>
+        <item name="colorSurfaceBright">@color/graphite_surface_highest</item>
+        <item name="colorSurfaceDim">@color/graphite_background</item>
+        <item name="colorSurfaceContainerLowest">@color/graphite_surface_lowest</item>
+        <item name="colorSurfaceContainerLow">@color/graphite_surface_low</item>
+        <item name="colorSurfaceContainer">@color/graphite_surface</item>
+        <item name="colorSurfaceContainerHigh">@color/graphite_surface_high</item>
+        <item name="colorSurfaceContainerHighest">@color/graphite_surface_highest</item>
+        <item name="colorOutline">@color/graphite_outline</item>
+        <item name="colorOutlineVariant">@color/graphite_outline_variant</item>
+        <item name="colorControlActivated">@color/graphite_accent</item>
+        <item name="colorError">@color/graphite_error</item>
+        <!-- Raise surfaces with grey like Messages+, not the yellow accent -->
+        <item name="elevationOverlayColor">@color/graphite_text</item>
 
         <item name="actionBarTheme">@style/ThemeOverlay.MaterialFiles.ActionBar</item>
         <item name="actionBarPopupTheme">@style/ThemeOverlay.MaterialFiles.ActionBarPopup</item>
