@@ -68,11 +68,12 @@ object UpstreamUpdateChecker {
             scheduler.cancel(JOB_ID)
             return
         }
-        if (scheduler.getPendingJob(JOB_ID) != null) return
+        // Replace a job from an older build that wasn't kept across reboots.
+        if (scheduler.getPendingJob(JOB_ID)?.isPersisted == true) return
         val job = JobInfo.Builder(JOB_ID, ComponentName(context, CheckJob::class.java))
             .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
             .setPeriodic(TimeUnit.DAYS.toMillis(1))
-            .setPersisted(false)
+            .setPersisted(true) // keep the daily check across reboots
             .build()
         scheduler.schedule(job)
     }
