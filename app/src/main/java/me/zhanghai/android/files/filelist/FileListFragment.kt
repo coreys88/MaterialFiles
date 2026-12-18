@@ -379,6 +379,8 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         if (!viewModel.isStorageAccessRequested) {
             ensureNotificationPermission()
         }
+        // The Network permission may have changed in system settings while we were away.
+        updateNetworkMenuItem()
     }
 
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
@@ -442,6 +444,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         updateSelectAllMenuItem()
         updateShowHiddenFilesMenuItem()
         updateHistoryMenuItems()
+        updateNetworkMenuItem()
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
@@ -453,6 +456,10 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                         !Settings.FILE_LIST_PERSISTENT_DRAWER_OPEN.valueCompat
                     )
                 }
+                true
+            }
+            R.id.action_network -> {
+                openNetworkPermissionSettings()
                 true
             }
             R.id.action_history_back -> {
@@ -603,6 +610,30 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             item.isEnabled = enabled
             item.icon?.mutate()?.alpha = if (enabled) 255 else 77
         }
+    }
+
+    // Files+: shows whether GrapheneOS lets Files+ use the network. An app can't change its own
+    // Network permission, so the button opens App info, where Permissions > Network flips it.
+    private fun updateNetworkMenuItem() {
+        if (!this::menuBinding.isInitialized) return
+        val item = menuBinding.menu.findItem(R.id.action_network) ?: return
+        val allowed = requireContext().checkSelfPermission(android.Manifest.permission.INTERNET) ==
+            PackageManager.PERMISSION_GRANTED
+        item.setIcon(
+            if (allowed) R.drawable.network_on_icon_control_normal_24dp
+            else R.drawable.network_off_icon_control_normal_24dp
+        )
+        item.setTitle(if (allowed) R.string.network_allowed else R.string.network_blocked)
+    }
+
+    private fun openNetworkPermissionSettings() {
+        startActivitySafe(
+            Intent(
+                android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                Uri.fromParts("package", requireContext().packageName, null)
+            )
+        )
+        showToast(R.string.network_settings_hint)
     }
 
     private fun goBackInHistory() {

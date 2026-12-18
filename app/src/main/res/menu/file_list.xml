@@ -11,6 +11,14 @@
     xmlns:tools="http://schemas.android.com/tools"
     tools:ignore="AlwaysShowAction">
 
+    <!-- Files+: network permission shortcut -->
+    <item
+        android:id="@+id/action_network"
+        android:icon="@drawable/network_on_icon_control_normal_24dp"
+        android:orderInCategory="89"
+        android:title="@string/network_allowed"
+        app:showAsAction="always" />
+
     <!-- Files+: history buttons -->
     <item
         android:id="@+id/action_history_back"

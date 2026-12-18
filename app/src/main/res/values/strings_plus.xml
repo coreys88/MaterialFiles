@@ -15,4 +15,7 @@
     <string name="upstream_settings_newer">Material Files %1$s is out (Files+ is on %2$s). Tap to view</string>
     <string name="history_back">Back</string>
     <string name="history_forward">Forward</string>
+    <string name="network_allowed">Network allowed (tap to change)</string>
+    <string name="network_blocked">Network blocked (tap to change)</string>
+    <string name="network_settings_hint">Tap Permissions, then Network</string>
 </resources>
