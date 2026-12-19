@@ -77,6 +77,7 @@ import me.zhanghai.android.files.filelist.FileSortOptions.Order
 import me.zhanghai.android.files.fileproperties.FilePropertiesDialogFragment
 import me.zhanghai.android.files.navigation.BookmarkDirectories
 import me.zhanghai.android.files.navigation.BookmarkDirectory
+import me.zhanghai.android.files.navigation.FolderTreeFragment
 import me.zhanghai.android.files.navigation.NavigationFragment
 import me.zhanghai.android.files.navigation.NavigationRootMapLiveData
 import me.zhanghai.android.files.provider.archive.createArchiveRootPath
@@ -171,6 +172,9 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
 
     private lateinit var navigationFragment: NavigationFragment
 
+    // Files+: shares the side panel with navigationFragment; one of the two is hidden.
+    private lateinit var folderTreeFragment: FolderTreeFragment
+
     private lateinit var menuBinding: MenuBinding
 
     private lateinit var overlayActionMode: ToolbarActionMode
@@ -212,12 +216,19 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
 
         if (savedInstanceState == null) {
             navigationFragment = NavigationFragment()
-            childFragmentManager.commit { add(R.id.navigationFragment, navigationFragment) }
+            folderTreeFragment = FolderTreeFragment()
+            childFragmentManager.commit {
+                add(R.id.navigationFragment, navigationFragment)
+                add(R.id.navigationFragment, folderTreeFragment)
+                hide(folderTreeFragment)
+            }
         } else {
-            navigationFragment = childFragmentManager.findFragmentById(R.id.navigationFragment)
-                as NavigationFragment
+            val fragments = childFragmentManager.fragments
+            navigationFragment = fragments.firstNotNullOf { it as? NavigationFragment }
+            folderTreeFragment = fragments.firstNotNullOf { it as? FolderTreeFragment }
         }
         navigationFragment.listener = this
+        folderTreeFragment.listener = this
         val activity = requireActivity() as AppCompatActivity
         activity.setTitle(R.string.file_list_title)
         activity.setSupportActionBar(binding.toolbar)
@@ -277,6 +288,12 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         addOnBackPressedCallback(SpeedDialViewOnBackPressedCallback(binding.speedDialView))
         binding.drawerLayout?.let {
             addOnBackPressedCallback(DrawerLayoutOnBackPressedCallback(it))
+            it.addDrawerListener(object : DrawerLayout.SimpleDrawerListener() {
+                override fun onDrawerOpened(drawerView: View) {
+                    // Also covers swiping the panel open.
+                    folderTreeFragment.onShown()
+                }
+            })
         }
 
         if (!viewModel.hasTrail) {
@@ -449,7 +466,19 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         return when (item.itemId) {
+            R.id.action_folder_tree -> {
+                val wasShown = !folderTreeFragment.isHidden
+                showFolderTree(true)
+                binding.drawerLayout?.openDrawer(GravityCompat.START)
+                if (binding.persistentDrawerLayout != null) {
+                    Settings.FILE_LIST_PERSISTENT_DRAWER_OPEN.putValue(
+                        !(wasShown && Settings.FILE_LIST_PERSISTENT_DRAWER_OPEN.valueCompat)
+                    )
+                }
+                true
+            }
             android.R.id.home -> {
+                showFolderTree(false)
                 binding.drawerLayout?.openDrawer(GravityCompat.START)
                 if (binding.persistentDrawerLayout != null) {
                     Settings.FILE_LIST_PERSISTENT_DRAWER_OPEN.putValue(
@@ -624,6 +653,16 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             else R.drawable.network_off_icon_control_normal_24dp
         )
         item.setTitle(if (allowed) R.string.network_allowed else R.string.network_blocked)
+    }
+
+    private fun showFolderTree(show: Boolean) {
+        if (folderTreeFragment.isHidden != show) {
+            return
+        }
+        childFragmentManager.commit {
+            hide(if (show) navigationFragment else folderTreeFragment)
+            show(if (show) folderTreeFragment else navigationFragment)
+        }
     }
 
     private fun openNetworkPermissionSettings() {

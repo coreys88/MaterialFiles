@@ -11,6 +11,14 @@
     xmlns:tools="http://schemas.android.com/tools"
     tools:ignore="AlwaysShowAction">
 
+    <!-- Files+: folder tree panel -->
+    <item
+        android:id="@+id/action_folder_tree"
+        android:icon="@drawable/folder_tree_icon_control_normal_24dp"
+        android:orderInCategory="88"
+        android:title="@string/folder_tree"
+        app:showAsAction="always" />
+
     <!-- Files+: network permission shortcut -->
     <item
         android:id="@+id/action_network"

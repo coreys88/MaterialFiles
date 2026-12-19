@@ -18,4 +18,7 @@
     <string name="network_allowed">Network allowed (tap to change)</string>
     <string name="network_blocked">Network blocked (tap to change)</string>
     <string name="network_settings_hint">Tap Permissions, then Network</string>
+    <string name="folder_tree">Folder tree</string>
+    <string name="folder_tree_expand">Expand %1$s</string>
+    <string name="folder_tree_collapse">Collapse %1$s</string>
 </resources>
