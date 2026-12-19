@@ -426,6 +426,10 @@ class FileListAdapter(
                     listener.shareFile(file)
                     true
                 }
+                R.id.action_local_send -> {
+                    listener.sendFileWithLocalSend(file)
+                    true
+                }
                 R.id.action_copy_path -> {
                     listener.copyPath(file)
                     true
@@ -568,6 +572,7 @@ class FileListAdapter(
         fun extractFile(file: FileItem)
         fun showCreateArchiveDialog(file: FileItem)
         fun shareFile(file: FileItem)
+        fun sendFileWithLocalSend(file: FileItem)
         fun copyPath(file: FileItem)
         fun addBookmark(file: FileItem)
         fun createShortcut(file: FileItem)

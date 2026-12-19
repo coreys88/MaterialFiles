@@ -15,6 +15,8 @@
 
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <!-- Files+: finding LocalSend devices -->
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
     <uses-permission
         android:name="android.permission.FOREGROUND_SERVICE"
         tools:ignore="ForegroundServicesPolicy" />
@@ -250,6 +252,13 @@
             </intent-filter>
         </activity>
 
+        <!-- Files+ -->
+        <activity
+            android:name="me.zhanghai.android.files.localsend.LocalSendActivity"
+            android:exported="false"
+            android:label="@string/local_send_title"
+            android:theme="@style/Theme.MaterialFiles" />
+
         <activity
             android:name="me.zhanghai.android.files.settings.SettingsActivity"
             android:exported="true"
@@ -359,6 +368,16 @@
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="This is a generic file manager app supporting both local and network storages, and background file operations with large files or a large amount of files, potentially over a slow network connection, can easily exceed the six-hour limit of dataSync, so that this service has to use specialUse to maintain the user expected behavior of completing the requested file operations in all cases." />
+        </service>
+
+        <!-- Files+ -->
+        <service
+            android:name="me.zhanghai.android.files.localsend.LocalSendService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Transfers files that the user chose to send to or accept from another device on the local network, until they are complete." />
         </service>
 
         <service

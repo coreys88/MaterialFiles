@@ -78,6 +78,7 @@ import me.zhanghai.android.files.filelist.FileSortOptions.Order
 import me.zhanghai.android.files.fileproperties.FilePropertiesDialogFragment
 import me.zhanghai.android.files.navigation.BookmarkDirectories
 import me.zhanghai.android.files.navigation.BookmarkDirectory
+import me.zhanghai.android.files.localsend.LocalSendActivity
 import me.zhanghai.android.files.navigation.FolderTreeFragment
 import me.zhanghai.android.files.navigation.NavigationFragment
 import me.zhanghai.android.files.navigation.NavigationRootMapLiveData
@@ -1076,6 +1077,13 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                 shareFiles(viewModel.selectedFiles)
                 true
             }
+            R.id.action_local_send -> {
+                val files = viewModel.selectedFiles
+                val paths = files.map { it.path }
+                viewModel.selectFiles(files, false)
+                startActivitySafe(LocalSendActivity.createSendIntent(paths))
+                true
+            }
             R.id.action_select_all -> {
                 selectAllFiles()
                 true
@@ -1493,6 +1501,10 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         val intent = uris.createSendStreamIntent(mimeTypes)
             .withChooser()
         startActivitySafe(intent)
+    }
+
+    override fun sendFileWithLocalSend(file: FileItem) {
+        startActivitySafe(LocalSendActivity.createSendIntent(listOf(file.path)))
     }
 
     override fun copyPath(file: FileItem) {

@@ -26,4 +26,50 @@
     <string name="thumbnail_size_medium">Medium</string>
     <string name="thumbnail_size_large">Large</string>
     <string name="thumbnail_size_extra_large">Extra large</string>
+    <string name="local_send_title">LocalSend</string>
+    <string name="local_send_send">Send with LocalSend</string>
+    <string name="local_send_receive">Receive with LocalSend</string>
+    <string name="local_send_device_name">Files+ on %1$s</string>
+    <string name="local_send_send_hint">Open LocalSend on the other device. Both need to be on the same Wi-Fi or hotspot.</string>
+    <string name="local_send_starting">Starting…</string>
+    <string name="local_send_ready">Ready to receive at %1$s while this screen is open. You\'ll be asked before anything is saved. Files go to Download.</string>
+    <string name="local_send_no_network">Not connected to a Wi-Fi network or hotspot</string>
+    <string name="local_send_port_in_use">The LocalSend app is using the connection. Close it, then open this screen again.</string>
+    <string name="local_send_not_encrypted">Encryption is turned off on the other device. Turn it on in its LocalSend settings.</string>
+    <string name="local_send_no_files">There are no files to send</string>
+    <string name="local_send_too_many_files">Too many files for one transfer</string>
+    <string name="local_send_searching">Looking for devices…</string>
+    <string name="local_send_nearby">Nearby devices. Tap one to send.</string>
+    <string name="local_send_enter_address">Enter address</string>
+    <string name="local_send_invalid_address">Enter an address on your network, such as 192.168.1.20</string>
+    <string name="local_send_not_found">No LocalSend device answered at %1$s</string>
+    <string name="local_send_pin">PIN of the other device</string>
+    <string name="local_send_request_title">%1$s wants to send you files</string>
+    <plurals name="local_send_request_message">
+        <item quantity="one">%1$d file, %2$s, from %3$s</item>
+        <item quantity="other">%1$d files, %2$s, from %3$s</item>
+    </plurals>
+    <string name="local_send_more">and %1$d more</string>
+    <string name="local_send_accept">Accept</string>
+    <string name="local_send_decline">Decline</string>
+    <string name="local_send_open_folder">Open Download</string>
+    <plurals name="local_send_items">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
+    </plurals>
+    <plurals name="local_send_files">
+        <item quantity="one">%1$d file, %2$s</item>
+        <item quantity="other">%1$d files, %2$s</item>
+    </plurals>
+    <string name="local_send_status_preparing">Preparing…</string>
+    <string name="local_send_status_waiting">Waiting for %1$s to accept</string>
+    <string name="local_send_status_sending">Sending to %1$s</string>
+    <string name="local_send_status_receiving">Receiving from %1$s</string>
+    <string name="local_send_status_pin">%1$s asks for a PIN</string>
+    <string name="local_send_status_sent">Sent to %1$s</string>
+    <string name="local_send_status_received">Received from %1$s</string>
+    <string name="local_send_status_declined">%1$s declined</string>
+    <string name="local_send_status_busy">%1$s is busy with another transfer</string>
+    <string name="local_send_status_cancelled">Cancelled</string>
+    <string name="local_send_status_failed">The transfer failed</string>
 </resources>
