@@ -15,6 +15,7 @@ import me.zhanghai.android.files.compat.EnvironmentCompat2
 import me.zhanghai.android.files.filelist.FileSortOptions
 import me.zhanghai.android.files.filelist.FileViewType
 import me.zhanghai.android.files.filelist.OpenApkDefaultAction
+import me.zhanghai.android.files.filelist.ThumbnailSize
 import me.zhanghai.android.files.navigation.BookmarkDirectory
 import me.zhanghai.android.files.navigation.StandardDirectorySettings
 import me.zhanghai.android.files.provider.root.RootStrategy
@@ -55,6 +56,13 @@ object Settings {
         EnumSettingLiveData(
             R.string.pref_key_file_list_view_type, R.string.pref_default_value_file_list_view_type,
             FileViewType::class.java
+        )
+
+    // Files+
+    val FILE_LIST_THUMBNAIL_SIZE: SettingLiveData<ThumbnailSize> =
+        EnumSettingLiveData(
+            R.string.pref_key_file_list_thumbnail_size,
+            R.string.pref_default_value_file_list_thumbnail_size, ThumbnailSize::class.java
         )
 
     val FILE_LIST_SORT_OPTIONS: SettingLiveData<FileSortOptions> =

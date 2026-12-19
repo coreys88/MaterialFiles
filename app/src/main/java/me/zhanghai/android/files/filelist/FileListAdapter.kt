@@ -13,6 +13,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.appcompat.widget.PopupMenu
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import coil.dispose
@@ -35,8 +36,11 @@ import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.provider.common.isEncrypted
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.AnimatedListAdapter
+import me.zhanghai.android.files.ui.AspectRatioFrameLayout
 import me.zhanghai.android.files.ui.CheckableForegroundLinearLayout
 import me.zhanghai.android.files.ui.CheckableItemBackground
+import me.zhanghai.android.files.util.dpToDimensionPixelSize
+import me.zhanghai.android.files.util.getDimensionPixelSize
 import me.zhanghai.android.files.util.isMaterial3Theme
 import me.zhanghai.android.files.util.layoutInflater
 import me.zhanghai.android.files.util.valueCompat
@@ -55,6 +59,27 @@ class FileListAdapter(
             if (!isSearching) {
                 super.replace(list, true)
             }
+        }
+
+    // Files+
+    var thumbnailSize: ThumbnailSize = Settings.FILE_LIST_THUMBNAIL_SIZE.valueCompat
+        set(value) {
+            if (field == value) {
+                return
+            }
+            field = value
+            // The item view types change as well, so every item gets a new view.
+            notifyDataSetChanged()
+        }
+
+    // Files+: with a single column, items without a picture can be lower than the others.
+    var isSingleColumnGrid = false
+        set(value) {
+            if (field == value) {
+                return
+            }
+            field = value
+            notifyDataSetChanged()
         }
 
     private lateinit var _sortOptions: FileSortOptions
@@ -169,16 +194,19 @@ class FileListAdapter(
         }
     }
 
-    override fun getItemViewType(position: Int): Int = viewType.ordinal
+    override fun getItemViewType(position: Int): Int =
+        viewType.ordinal + thumbnailSize.ordinal * FileViewType.entries.size
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
-        val viewType = FileViewType.entries[viewType]
+        val thumbnailSize = ThumbnailSize.entries[viewType / FileViewType.entries.size]
+        val viewType = FileViewType.entries[viewType % FileViewType.entries.size]
         val inflater = parent.context.layoutInflater
         val holder = when (viewType) {
             FileViewType.LIST -> ViewHolder(FileItemListBinding.inflate(inflater, parent, false))
             FileViewType.GRID -> ViewHolder(FileItemGridBinding.inflate(inflater, parent, false))
         }
         return holder.apply {
+            applyThumbnailSize(holder, viewType, thumbnailSize)
             itemLayout.apply {
                 val context = context
                 val isMaterial3Theme = context.isMaterial3Theme
@@ -203,6 +231,34 @@ class FileListAdapter(
             popupMenu = PopupMenu(menuButton.context, menuButton)
                 .apply { inflate(R.menu.file_item) }
             menuButton.setOnClickListener { popupMenu.show() }
+        }
+    }
+
+    private fun applyThumbnailSize(
+        holder: ViewHolder,
+        viewType: FileViewType,
+        thumbnailSize: ThumbnailSize
+    ) {
+        when (viewType) {
+            FileViewType.LIST -> {
+                val context = holder.itemLayout.context
+                val sizeDp = thumbnailSize.listSizeDp
+                val size = context.dpToDimensionPixelSize(sizeDp)
+                holder.thumbnailImage.updateLayoutParams {
+                    width = size
+                    height = size
+                }
+                val paddedSize = size + holder.iconLayout.paddingLeft + holder.iconLayout.paddingRight
+                // The width is the same for all items, so that their names line up.
+                holder.iconLayout.updateLayoutParams { width = paddedSize }
+                // Icons grow along, but less, so that folders don't outshine pictures.
+                val iconSize = context.dpToDimensionPixelSize((sizeDp * 3 / 5).coerceAtMost(56))
+                holder.iconImage.updateLayoutParams {
+                    width = iconSize
+                    height = iconSize
+                }
+            }
+            FileViewType.GRID -> {}
         }
     }
 
@@ -263,6 +319,7 @@ class FileListAdapter(
         val supportsThumbnail = file.supportsThumbnail
         val shouldLoadThumbnailIcon = supportsThumbnail && holder.thumbnailIconImage != null &&
             file.mimeType.isApk
+        bindThumbnailHeight(holder, supportsThumbnail && !shouldLoadThumbnailIcon)
         val attributes = file.attributes
         holder.thumbnailIconImage?.apply {
             dispose()
@@ -390,6 +447,35 @@ class FileListAdapter(
         }
     }
 
+    /** Folders and files without a picture stay compact when thumbnails are big. */
+    private fun bindThumbnailHeight(holder: ViewHolder, hasThumbnail: Boolean) {
+        val thumbnailParent = holder.thumbnailImage.parent
+        if (thumbnailParent is AspectRatioFrameLayout) {
+            thumbnailParent.ratio = if (isSingleColumnGrid && !hasThumbnail) {
+                PLAIN_ITEM_ASPECT_RATIO
+            } else {
+                thumbnailSize.gridAspectRatio
+            }
+            return
+        }
+        val context = holder.itemLayout.context
+        val iconLayout = holder.iconLayout
+        var iconHeight = iconLayout.layoutParams.width
+        if (!hasThumbnail) {
+            iconHeight = iconHeight.coerceAtMost(
+                context.dpToDimensionPixelSize(PLAIN_ITEM_ICON_HEIGHT_DP)
+            )
+        }
+        val itemHeight = (iconHeight + context.dpToDimensionPixelSize(8))
+            .coerceAtLeast(context.getDimensionPixelSize(R.dimen.two_line_list_item_height))
+        if (iconLayout.layoutParams.height != iconHeight) {
+            iconLayout.updateLayoutParams { height = iconHeight }
+        }
+        if (holder.itemLayout.layoutParams.height != itemHeight) {
+            holder.itemLayout.updateLayoutParams { height = itemHeight }
+        }
+    }
+
     override fun getPopupText(view: View, position: Int): CharSequence {
         val file = getItem(position)
         return when (sortOptions.by) {
@@ -406,6 +492,9 @@ class FileListAdapter(
 
     companion object {
         private val PAYLOAD_STATE_CHANGED = Any()
+
+        private const val PLAIN_ITEM_ASPECT_RATIO = 5f
+        private const val PLAIN_ITEM_ICON_HEIGHT_DP = 64
 
         private val CALLBACK = object : DiffUtil.ItemCallback<FileItem>() {
             override fun areItemsTheSame(oldItem: FileItem, newItem: FileItem): Boolean =

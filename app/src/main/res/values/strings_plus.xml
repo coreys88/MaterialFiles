@@ -21,4 +21,9 @@
     <string name="folder_tree">Folder tree</string>
     <string name="folder_tree_expand">Expand %1$s</string>
     <string name="folder_tree_collapse">Collapse %1$s</string>
+    <string name="thumbnail_size">Thumbnail size</string>
+    <string name="thumbnail_size_small">Small</string>
+    <string name="thumbnail_size_medium">Medium</string>
+    <string name="thumbnail_size_large">Large</string>
+    <string name="thumbnail_size_extra_large">Extra large</string>
 </resources>

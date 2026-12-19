@@ -48,6 +48,7 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.leinardi.android.speeddial.SpeedDialView
 import java8.nio.file.Path
 import java8.nio.file.Paths
@@ -365,6 +366,10 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             binding.breadcrumbLayout.setData(it)
         }
         viewModel.viewTypeLiveData.observe(viewLifecycleOwner) { onViewTypeChanged(it) }
+        Settings.FILE_LIST_THUMBNAIL_SIZE.observe(viewLifecycleOwner) {
+            updateSpanCount()
+            adapter.thumbnailSize = it
+        }
         // Live data only calls observeForever() on its sources when it is active, so we have to
         // make view type live data active first (so that it can load its initial value) before we
         // register another observer that needs to get the view type.
@@ -505,6 +510,10 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             }
             R.id.action_view_grid -> {
                 viewModel.viewType = FileViewType.GRID
+                true
+            }
+            R.id.action_thumbnail_size -> {
+                showThumbnailSizeDialog()
                 true
             }
             R.id.action_sort_by_name -> {
@@ -764,9 +773,28 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                     persistentDrawerLayout.isDrawerOpen(GravityCompat.START)) {
                     widthDp -= getDimensionDp(R.dimen.navigation_max_width).roundToInt()
                 }
-                (widthDp / 180).coerceAtLeast(2)
+                val thumbnailSize = Settings.FILE_LIST_THUMBNAIL_SIZE.valueCompat
+                (widthDp / thumbnailSize.gridColumnWidthDp)
+                    .coerceAtLeast(thumbnailSize.gridMinColumns)
             }
         }
+        adapter.isSingleColumnGrid =
+            viewModel.viewType == FileViewType.GRID && layoutManager.spanCount == 1
+    }
+
+    private fun showThumbnailSizeDialog() {
+        val sizes = ThumbnailSize.entries
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.thumbnail_size)
+            .setSingleChoiceItems(
+                sizes.map { getString(it.titleRes) }.toTypedArray(),
+                Settings.FILE_LIST_THUMBNAIL_SIZE.valueCompat.ordinal
+            ) { dialog, which ->
+                Settings.FILE_LIST_THUMBNAIL_SIZE.putValue(sizes[which])
+                dialog.dismiss()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     private fun onSortOptionsChanged(sortOptions: FileSortOptions) {

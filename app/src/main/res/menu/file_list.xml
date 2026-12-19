@@ -67,6 +67,10 @@
                     android:id="@+id/action_view_grid"
                     android:title="@string/file_list_action_view_grid" />
             </group>
+            <!-- Files+ -->
+            <item
+                android:id="@+id/action_thumbnail_size"
+                android:title="@string/thumbnail_size" />
             <group
                 android:id="@+id/group_sort"
                 android:checkableBehavior="single">
