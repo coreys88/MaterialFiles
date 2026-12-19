@@ -1439,6 +1439,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         if (position == -1) {
             return
         }
+        ViewerPlus.putImages(intent, paths, position)
         // HACK: Don't send too many paths to avoid TransactionTooLargeException.
         if (paths.size > IMAGE_VIEWER_ACTIVITY_PATH_LIST_SIZE_MAX) {
             val start = (position - IMAGE_VIEWER_ACTIVITY_PATH_LIST_SIZE_MAX / 2)
